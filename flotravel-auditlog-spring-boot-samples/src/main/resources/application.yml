@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: flotravel-auditlog-samples
+  
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/auditlog
+      database: auditlog
+
+# Flotravel Audit Log Configuration
+flotravel:
+  audit:
+    enabled: true
+    mongo-enabled: true
+    elk-enabled: true
+    log-request-body: true
+    log-response-body: true
+    excluded-paths:
+      - /actuator
+      - /health
+    mongo-collection: audit_events
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.flotravel: DEBUG
+    AUDIT: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+

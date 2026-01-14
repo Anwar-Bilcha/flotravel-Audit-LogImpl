@@ -1,0 +1,14 @@
+com\flotravel\auditlog\config\AuditProperties.class
+com\flotravel\auditlog\infrastructure\mongo\MongoAuditEventAdapter.class
+com\flotravel\auditlog\infrastructure\logging\ElkAuditEmitter.class
+com\flotravel\auditlog\interfaces\aop\AuditAspect.class
+META-INF\spring-configuration-metadata.json
+com\flotravel\auditlog\application\AuditEventPort.class
+com\flotravel\auditlog\config\AuditlogAutoConfiguration.class
+com\flotravel\auditlog\interfaces\web\AuditRequestFilter.class
+com\flotravel\auditlog\application\AuditEventService.class
+com\flotravel\auditlog\domain\AuditEventEntity$AuditEventEntityBuilder.class
+com\flotravel\auditlog\interfaces\web\WebConfig.class
+com\flotravel\auditlog\annotation\Auditable.class
+com\flotravel\auditlog\domain\AuditEventEntity.class
+com\flotravel\auditlog\infrastructure\mongo\AuditEventRepository.class
