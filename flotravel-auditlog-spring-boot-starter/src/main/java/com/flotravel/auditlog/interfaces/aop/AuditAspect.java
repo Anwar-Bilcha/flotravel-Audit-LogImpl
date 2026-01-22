@@ -4,6 +4,7 @@ import com.flotravel.auditlog.annotation.Auditable;
 import com.flotravel.auditlog.application.AuditEventService;
 import com.flotravel.auditlog.config.AuditProperties;
 import com.flotravel.auditlog.domain.AuditEventEntity;
+import com.flotravel.auditlog.util.AuthUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +13,7 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -27,6 +29,7 @@ import java.util.*;
 @Aspect
 @Order(1)
 @RequiredArgsConstructor
+@Component
 public class AuditAspect {
 
     private final AuditEventService auditEventService;
@@ -78,10 +81,7 @@ public class AuditAspect {
         } finally {
             if (!auditable.logOnErrorOnly() || exception != null) {
                 try {
-                    AuditEventEntity auditEvent = buildAuditEvent(
-                            joinPoint, method, auditable, result, exception,
-                            startTime, correlationId, request
-                    );
+                    AuditEventEntity auditEvent = buildAuditEvent(joinPoint, method, auditable, result, exception, startTime, correlationId, request);
                     auditEventService.processAuditEvent(auditEvent);
                 } catch (Exception e) {
                     log.error("Failed to create audit event", e);
@@ -98,26 +98,16 @@ public class AuditAspect {
             Exception exception,
             long startTime,
             String correlationId,
-            HttpServletRequest request
-    ) {
-        String action = auditable.action().isEmpty() ? method.getName() : auditable.action();
-        String resource = auditable.resource().isEmpty()
-                ? joinPoint.getTarget().getClass().getSimpleName()
-                : auditable.resource();
+            HttpServletRequest request) {
+
+        String action = auditable.actionEnum().name();
+        String resource = auditable.resourceEnum().name();
 
         Map<String, Object> requestBody = null;
         Map<String, Object> responseBody = null;
 
-        boolean logRequestBody = auditable.logRequestBody() || auditProperties.isLogRequestBody();
-        boolean logResponseBody = auditable.logResponseBody() || auditProperties.isLogResponseBody();
-
-        if (logRequestBody && joinPoint.getArgs().length > 0) {
-            requestBody = extractRequestBody(joinPoint.getArgs());
-        }
-
-        if (logResponseBody && result != null) {
-            responseBody = extractResponseBody(result);
-        }
+        if (auditable.logRequestBody()) requestBody = extractRequestBody(joinPoint.getArgs());
+        if (auditable.logResponseBody() && result != null) responseBody = extractResponseBody(result);
 
         long duration = System.currentTimeMillis() - startTime;
 
@@ -128,13 +118,12 @@ public class AuditAspect {
                 .action(action)
                 .channel("MONGO")
                 .message(exception != null ? exception.getMessage() : "Success")
-                .actorUserId(request != null ? request.getHeader("X-User-Id") : null)
+                .actorUserId(AuthUtils.getCurrentUserId())
                 .actorRoleId(request != null ? request.getHeader("X-Role-Id") : null)
-                .actorDisplayName(request != null ? request.getHeader("X-User-Name") : null)
+                .actorDisplayName(AuthUtils.getCurrentUserDisplayName())
                 .entityType(resource)
-                .entityId(null) // TODO: extract from args if available
-                .reservationId(null) // TODO: extract from args if available
-                .creditRequestId(null)
+                .entityId(null) // optional: extract from args
+                .reservationId(null) // optional: extract from args
                 .ipAddress(request != null ? getClientIpAddress(request) : "N/A")
                 .userAgent(request != null ? request.getHeader("User-Agent") : "N/A")
                 .traceId(correlationId)
@@ -142,11 +131,7 @@ public class AuditAspect {
                 .build();
     }
 
-    private Map<String, Object> buildMetadata(HttpServletRequest request,
-                                              Method method,
-                                              Map<String, Object> requestBody,
-                                              Map<String, Object> responseBody,
-                                              long duration) {
+    private Map<String, Object> buildMetadata(HttpServletRequest request, Method method, Map<String, Object> requestBody, Map<String, Object> responseBody, long duration) {
         Map<String, Object> metadata = new HashMap<>();
         if (requestBody != null) metadata.put("requestBody", requestBody);
         if (responseBody != null) metadata.put("responseBody", responseBody);
@@ -176,9 +161,9 @@ public class AuditAspect {
 
     private boolean isPrimitiveOrString(Object obj) {
         return obj instanceof String ||
-               obj instanceof Number ||
-               obj instanceof Boolean ||
-               obj instanceof Character;
+                obj instanceof Number ||
+                obj instanceof Boolean ||
+                obj instanceof Character;
     }
 
     private String getClientIpAddress(HttpServletRequest request) {
@@ -187,9 +172,7 @@ public class AuditAspect {
             return xForwardedFor.split(",")[0].trim();
         }
         String xRealIp = request.getHeader("X-Real-IP");
-        if (xRealIp != null && !xRealIp.isEmpty()) {
-            return xRealIp;
-        }
+        if (xRealIp != null && !xRealIp.isEmpty()) return xRealIp;
         return request.getRemoteAddr();
     }
 }

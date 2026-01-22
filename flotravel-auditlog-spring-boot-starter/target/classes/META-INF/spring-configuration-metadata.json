@@ -11,15 +11,13 @@
       "name": "flotravel.audit.elk-enabled",
       "type": "java.lang.Boolean",
       "description": "Enable ELK logging.",
-      "sourceType": "com.flotravel.auditlog.config.AuditProperties",
-      "defaultValue": true
+      "sourceType": "com.flotravel.auditlog.config.AuditProperties"
     },
     {
       "name": "flotravel.audit.enabled",
       "type": "java.lang.Boolean",
       "description": "Enable or disable audit logging.",
-      "sourceType": "com.flotravel.auditlog.config.AuditProperties",
-      "defaultValue": true
+      "sourceType": "com.flotravel.auditlog.config.AuditProperties"
     },
     {
       "name": "flotravel.audit.excluded-paths",
@@ -31,29 +29,25 @@
       "name": "flotravel.audit.log-request-body",
       "type": "java.lang.Boolean",
       "description": "Log request body.",
-      "sourceType": "com.flotravel.auditlog.config.AuditProperties",
-      "defaultValue": true
+      "sourceType": "com.flotravel.auditlog.config.AuditProperties"
     },
     {
       "name": "flotravel.audit.log-response-body",
       "type": "java.lang.Boolean",
       "description": "Log response body.",
-      "sourceType": "com.flotravel.auditlog.config.AuditProperties",
-      "defaultValue": true
+      "sourceType": "com.flotravel.auditlog.config.AuditProperties"
     },
     {
       "name": "flotravel.audit.mongo-collection",
       "type": "java.lang.String",
       "description": "MongoDB collection name for audit events.",
-      "sourceType": "com.flotravel.auditlog.config.AuditProperties",
-      "defaultValue": "audit_events"
+      "sourceType": "com.flotravel.auditlog.config.AuditProperties"
     },
     {
       "name": "flotravel.audit.mongo-enabled",
       "type": "java.lang.Boolean",
       "description": "Enable MongoDB persistence.",
-      "sourceType": "com.flotravel.auditlog.config.AuditProperties",
-      "defaultValue": true
+      "sourceType": "com.flotravel.auditlog.config.AuditProperties"
     }
   ],
   "hints": []

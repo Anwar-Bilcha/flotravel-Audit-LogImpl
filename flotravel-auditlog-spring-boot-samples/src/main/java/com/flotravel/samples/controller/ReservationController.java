@@ -1,6 +1,7 @@
 package com.flotravel.samples.controller;
 
 import com.flotravel.auditlog.annotation.Auditable;
+import com.flotravel.auditlog.model.AuditResource;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -18,11 +19,11 @@ import java.util.UUID;
  */
 @RestController
 @RequestMapping("/api/reservations")
-@Auditable(resource = "Reservation")
+@Auditable(resourceEnum = AuditResource.RESERVATION)
 public class ReservationController {
-    
+
     private final List<Reservation> reservations = new ArrayList<>();
-    
+
     @PostMapping
     @Auditable(action = "CREATE_RESERVATION", logRequestBody = true, logResponseBody = true)
     public ResponseEntity<Reservation> createReservation(@RequestBody CreateReservationRequest request) {
@@ -34,12 +35,12 @@ public class ReservationController {
         reservation.setCheckOut(request.getCheckOut());
         reservation.setStatus("CONFIRMED");
         reservation.setCreatedAt(LocalDateTime.now());
-        
+
         reservations.add(reservation);
-        
+
         return ResponseEntity.status(HttpStatus.CREATED).body(reservation);
     }
-    
+
     @GetMapping("/{id}")
     @Auditable(action = "GET_RESERVATION", logResponseBody = true)
     public ResponseEntity<Reservation> getReservation(@PathVariable String id) {
@@ -49,13 +50,13 @@ public class ReservationController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-    
+
     @GetMapping
     @Auditable(action = "LIST_RESERVATIONS", logResponseBody = false)
     public ResponseEntity<List<Reservation>> listReservations() {
         return ResponseEntity.ok(reservations);
     }
-    
+
     @PutMapping("/{id}")
     @Auditable(action = "UPDATE_RESERVATION", logRequestBody = true, logResponseBody = true)
     public ResponseEntity<Reservation> updateReservation(
@@ -73,7 +74,7 @@ public class ReservationController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
-    
+
     @DeleteMapping("/{id}")
     @Auditable(action = "DELETE_RESERVATION", logOnErrorOnly = false)
     public ResponseEntity<Void> deleteReservation(@PathVariable String id) {
@@ -83,7 +84,7 @@ public class ReservationController {
         }
         return ResponseEntity.notFound().build();
     }
-    
+
     @PostMapping("/{id}/cancel")
     @Auditable(action = "CANCEL_RESERVATION", logResponseBody = true)
     public ResponseEntity<Reservation> cancelReservation(@PathVariable String id) {
@@ -96,7 +97,7 @@ public class ReservationController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
-    
+
     // DTOs
     @Data
     @NoArgsConstructor
@@ -107,14 +108,14 @@ public class ReservationController {
         private LocalDateTime checkIn;
         private LocalDateTime checkOut;
     }
-    
+
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
     public static class UpdateReservationRequest {
         private String status;
     }
-    
+
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
